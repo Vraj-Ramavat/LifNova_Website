@@ -36,6 +36,12 @@ For real accounts, sync across phones and server-enforced partner privacy:
 2. Run `supabase/schema.sql` in the SQL editor, then add your private founders' code with the `insert into founder_codes` line shown in that file.
 3. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (also add them in Vercel → Environment variables).
 
+## Reminders
+- Reminders can be set on anything: once, every day, or on chosen weekdays. They arrive as push notifications, and the "Snooze 10 min" button works right from the notification.
+- **Google Calendar** and **Apple / Outlook (.ics)** buttons put the reminder in the phone's calendar, which then rings it like an alarm.
+- The app installs to the Home Screen as a PWA. On iPhone, notifications only work after it has been added to the Home Screen (iOS 16.4+).
+- Server push needs a one-time setup; see `supabase/README-reminders.md`. In local mode, reminders ring only while the app is open.
+
 ## Founders' pass (free for the two of you)
 - Local mode: the code comes from `VITE_FOUNDER_CODES` (default `LIFNOVA-FOUNDERS`).
 - Supabase: the `founder_codes` table. Add codes privately in the SQL editor, never in the repo. Redeem it on the landing page, at sign-up, or in Settings.

@@ -14,10 +14,12 @@ import Progress from './pages/Progress'
 import Fitness from './pages/Fitness'
 import Partner from './pages/Partner'
 import Settings from './pages/Settings'
+import Reminders from './pages/Reminders'
+import { showLocal } from '../lib/reminders'
 import '../styles/app.css'
 
 const NAV = [
-  ['My everyday', [['', 'Home', '⌂'], ['planner', 'Daily planner', '☰'], ['habits', 'Habit tracker', '✓'], ['fitness', 'Fitness', '◆']]],
+  ['My everyday', [['', 'Home', '⌂'], ['planner', 'Daily planner', '☰'], ['habits', 'Habit tracker', '✓'], ['fitness', 'Fitness', '◆'], ['reminders', 'Reminders', '🔔']]],
   ['My 2027', [['files', 'The Life Files', '▤'], ['goals', 'My goals', '◎'], ['vision', 'Vision board', '✦'], ['bingo', 'Goal bingo', '▦']]],
   ['Together', [['partner', 'Partner', '♡']]],
   ['My progress', [['progress', 'Progress & consistency', '↗']]],
@@ -30,6 +32,25 @@ export default function AppShell() {
   const [menu, setMenu] = useState(false)
   const loc = useLocation()
   useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [loc.pathname])
+
+  // Local mode: ring due reminders while the app is open. (Supabase mode: the server sends real push.)
+  const { api, reload } = useStore()
+  useEffect(() => {
+    if (!user || MODE !== 'local') return
+    const tick = async () => {
+      const due = await api.takeDueLocal(user.id)
+      for (const r of due) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          showLocal({ id: r.id, title: r.title, body: r.body || 'Your LIFNOVA reminder ♡', url: r.link || '/app/reminders' }).catch(() => {})
+        } else setError(`🔔 ${r.title}`)
+      }
+    }
+    tick()
+    const id = setInterval(tick, 20000)
+    const onMsg = (e) => { if (e.data?.type === 'snooze' && e.data.id) api.snoozeReminder(e.data.id, e.data.minutes || 10).then(reload) }
+    navigator.serviceWorker?.addEventListener('message', onMsg)
+    return () => { clearInterval(id); navigator.serviceWorker?.removeEventListener('message', onMsg) }
+  }, [user, api, reload, setError])
   if (!doc) return <div className="boot">LIFNOVA</div>
   const inbox = suggestions.filter((s) => s.to === user.id && s.status === 'pending').length
 
@@ -80,6 +101,7 @@ export default function AppShell() {
             <Route path="fitness" element={<Fitness />} />
             <Route path="partner" element={<Partner />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="reminders" element={<Reminders />} />
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
         </main>

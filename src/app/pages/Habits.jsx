@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
 import { DOW, addDays, dayKey, isoWeek, uid, weekDays } from '../../lib/util'
 import { Card, PageHead } from '../ui'
@@ -32,7 +33,7 @@ export default function Habits() {
           <div className="ht-row head" role="row">
             <span className="mono">Habit</span>
             {days.map((d, i) => <span key={i} className={`mono ${dayKey(d) === today ? 'today' : ''}`}>{DOW[i]}<br />{d.getDate()}</span>)}
-            <span className="mono">Week</span><span className="mono">Streak</span><span />
+            <span className="mono">Week</span><span className="mono">Streak</span><span /><span />
           </div>
           {doc.habits.map((h) => {
             const wc = weekCount(h.log, ref)
@@ -46,6 +47,7 @@ export default function Habits() {
                 })}
                 <span className={`mono wk ${wc >= h.perWeek ? 'hit' : ''}`}>{wc}/{h.perWeek}</span>
                 <span className="mono">{habitStreak(h)}d</span>
+                <Link className="bell" to={`/app/reminders?new=1&kind=habit&repeat=daily&time=08:00&title=${encodeURIComponent(h.name)}`} title={`Remind me: ${h.name}`} aria-label={`Set a reminder for ${h.name}`}>🔔</Link>
                 <button className="x" onClick={() => confirm(`Remove “${h.name}”?`) && update((d) => { d.habits = d.habits.filter((x) => x.id !== h.id) })} aria-label="Remove habit">×</button>
               </div>
             )

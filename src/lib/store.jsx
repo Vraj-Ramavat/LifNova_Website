@@ -12,6 +12,7 @@ export function StoreProvider({ children }) {
   const [partner, setPartner] = useState(null)
   const [shared, setShared] = useState(null)
   const [suggestions, setSuggestions] = useState([])
+  const [reminders, setReminders] = useState([])
   const [saveState, setSaveState] = useState('saved')
   const [error, setError] = useState(null)
   const timer = useRef(null)
@@ -35,6 +36,7 @@ export function StoreProvider({ children }) {
         setShared(await api.loadShared(p.id))
       } else { setPartner(null); setShared(null) }
       setSuggestions(await api.listSuggestions(u.id))
+      try { setReminders(await api.listReminders(u.id)) } catch { setReminders([]) }
     } catch (e) { setError(e.message) }
   }, [])
 
@@ -82,8 +84,8 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => ({
     user, doc, update, bump, saveState, error, setError,
-    pair, partner, shared, updateShared, suggestions, reload: loadAll, api,
-  }), [user, doc, update, bump, saveState, error, pair, partner, shared, updateShared, suggestions, loadAll])
+    pair, partner, shared, updateShared, suggestions, reminders, reload: loadAll, api,
+  }), [user, doc, update, bump, saveState, error, pair, partner, shared, updateShared, suggestions, reminders, loadAll])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -5,6 +5,9 @@ import App from './App'
 import { ThemeProvider } from './lib/theme'
 import { StoreProvider } from './lib/store'
 import './styles/global.css'
+import { registerServiceWorker } from './lib/reminders'
+
+registerServiceWorker()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

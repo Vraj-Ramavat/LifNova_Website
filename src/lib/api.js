@@ -8,6 +8,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { uid } from './util'
 import { newDoc, newShared, buildPartnerView } from './defaults'
+import { nextOccurrence } from './reminders'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL
 const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -18,7 +19,7 @@ const LS = 'lifnova_db_v1'
 const read = () => {
   try { return JSON.parse(localStorage.getItem(LS)) || null } catch { return null }
 }
-const empty = () => ({ users: {}, session: null, docs: {}, views: {}, pairs: [], invites: {}, shared: {}, suggestions: [] })
+const empty = () => ({ users: {}, session: null, docs: {}, views: {}, pairs: [], invites: {}, shared: {}, suggestions: [], reminders: [] })
 let db = read() || empty()
 const write = () => {
   try { localStorage.setItem(LS, JSON.stringify(db)) } catch (e) {
@@ -117,6 +118,36 @@ const local = {
     if (s) s.status = status
     write(); emit()
   },
+  async listReminders(id) { return structuredClone((db.reminders || []).filter((r) => r.user_id === id)) },
+  async saveReminder(id, r) {
+    db.reminders = db.reminders || []
+    const row = { ...r, user_id: id, id: r.id || uid(), action_token: r.action_token || uid() }
+    const n = nextOccurrence(row)
+    row.next_at = n ? n.toISOString() : null
+    const i = db.reminders.findIndex((x) => x.id === row.id)
+    if (i >= 0) db.reminders[i] = row; else db.reminders.push(row)
+    write(); emit()
+    return row
+  },
+  async deleteReminder(rid) { db.reminders = (db.reminders || []).filter((r) => r.id !== rid); write(); emit() },
+  /** local mode: fire due reminders while the app is open; returns the ones that fired */
+  async takeDueLocal(id) {
+    const now = new Date()
+    const due = (db.reminders || []).filter((r) => r.user_id === id && r.enabled && r.next_at && new Date(r.next_at) <= now)
+    for (const r of due) {
+      r.last_sent_at = now.toISOString()
+      const n = nextOccurrence(r, now)
+      r.next_at = n ? n.toISOString() : null
+    }
+    if (due.length) { write(); emit() }
+    return structuredClone(due)
+  },
+  async snoozeReminder(rid, minutes = 10) {
+    const r = (db.reminders || []).find((x) => x.id === rid)
+    if (r) { r.next_at = new Date(Date.now() + minutes * 60000).toISOString(); write(); emit() }
+  },
+  async savePushSub() { /* local mode shows notifications from the open app instead */ },
+  async removePushSub() {},
   async redeemFounder(id, code) {
     if (!founderCodes().includes(code.trim().toUpperCase())) throw new Error('That founders’ code is not valid.')
     db.users[id].plan = 'founder'
@@ -189,6 +220,24 @@ function makeSupabase() {
       must(await sb.from('suggestions').insert({ pair_id: pairId, from_user: from, to_user: to, payload }))
     },
     async setSuggestionStatus(sid, status) { must(await sb.from('suggestions').update({ status }).eq('id', sid)) },
+    async listReminders(id) {
+      const rows = must(await sb.from('reminders').select('*').eq('user_id', id).order('created_at'))
+      return rows.map((r) => ({ ...r, time_of_day: r.time_of_day.slice(0, 5) }))
+    },
+    async saveReminder(id, r) {
+      const row = { title: r.title, body: r.body || null, kind: r.kind, link: r.link, time_of_day: r.time_of_day, tz: r.tz,
+        repeat: r.repeat, days: r.days || [], on_date: r.repeat === 'once' ? r.on_date : null, enabled: r.enabled, user_id: id }
+      const res = r.id
+        ? must(await sb.from('reminders').update(row).eq('id', r.id).select().single())
+        : must(await sb.from('reminders').insert(row).select().single())
+      subs.forEach((f) => f())
+      return res
+    },
+    async deleteReminder(rid) { must(await sb.from('reminders').delete().eq('id', rid)); subs.forEach((f) => f()) },
+    async takeDueLocal() { return [] },
+    async snoozeReminder(_rid, minutes = 10, token) { must(await sb.rpc('reminder_action', { p_token: token, p_action: 'snooze', p_minutes: minutes })) },
+    async savePushSub(sub) { must(await sb.rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: sub.keys.p256dh, p_auth: sub.keys.auth })) },
+    async removePushSub(endpoint) { if (endpoint) must(await sb.from('push_subscriptions').delete().eq('endpoint', endpoint)) },
     async redeemFounder(_id, code) { must(await sb.rpc('redeem_founder_code', { code: code.trim().toUpperCase() })) },
   }
 }

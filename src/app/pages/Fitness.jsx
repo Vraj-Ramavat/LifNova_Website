@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
 import { WORKOUT_TYPES } from '../../lib/defaults'
 import { DOW, addDays, dayKey, uid, weekDays, weekStart } from '../../lib/util'
@@ -96,7 +97,15 @@ export default function Fitness() {
               ))}</div>
             </Card>
           </div>
-          <Card kicker="This week’s plan" title="What’s next">
+          <Card kicker="This week’s plan" title="What’s next" action={(() => {
+            const days = DOW.map((d, i) => (fit.plan[d] && fit.plan[d] !== 'Rest' ? i + 1 : 0)).filter(Boolean).join(',')
+            return (
+              <div className="row">
+                <Link className="btn btn-ghost btn-xs" to={`/app/reminders?new=1&kind=workout&repeat=days&days=${days || '1,3,5'}&time=18:00&title=${encodeURIComponent('Workout time 💪')}`}>🔔 Workout reminder</Link>
+                <Link className="btn btn-ghost btn-xs" to={`/app/reminders?new=1&kind=water&repeat=daily&time=11:00&title=${encodeURIComponent('Drink a glass of water 💧')}`}>🔔 Water reminder</Link>
+              </div>
+            )
+          })()}>
             <div className="plan-week">{weekDays().map((d, i) => {
               const k = dayKey(d)
               const did = fit.workouts.some((w) => w.date === k)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
 import { DOW, addDays, dayKey, longDate, uid, weekDays } from '../../lib/util'
 import { Card, Check, FocusTimer, PageHead, Stat } from '../ui'
@@ -44,6 +45,7 @@ export default function Planner() {
               <li key={t.id} className={t.done ? 'done' : ''}>
                 <Check on={t.done} onClick={() => update((d) => toggleTask(d, t.id, bump))} label={t.title} />
                 <div><b>{t.title}</b><small className="muted">{goalById[t.goalId]?.title || 'Personal'} · {t.min} min</small></div>
+                {!t.done && sel >= dayKey() && <Link className="bell" to={`/app/reminders?new=1&kind=task&repeat=once&date=${sel}&link=/app/planner&title=${encodeURIComponent(t.title)}`} title="Remind me" aria-label={`Set a reminder for ${t.title}`}>🔔</Link>}
                 <button className="x" onClick={() => update((d) => { d.tasks = d.tasks.filter((x) => x.id !== t.id) })} aria-label="Remove">×</button>
               </li>
             ))}
