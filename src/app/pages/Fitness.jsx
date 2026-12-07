@@ -1,3 +1,4 @@
+import DatePicker from '../DatePicker'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
@@ -16,7 +17,7 @@ function WorkoutForm({ onSave, onCancel }) {
     <form className="form" onSubmit={(e) => { e.preventDefault(); onSave({ ...f, id: uid(), min: Number(f.min) || 0, distance: Number(f.distance) || 0, cheers: [] }) }}>
       <div className="chips">{WORKOUT_TYPES.map((t) => <button type="button" key={t} className={`chip ${f.type === t ? 'on' : ''}`} onClick={() => setF({ ...f, type: t })}>{t}</button>)}</div>
       <div className="grid2">
-        <label className="field">Date<input className="input" type="date" max={dayKey()} value={f.date} onChange={set('date')} /></label>
+        <div className="field"><span>Date</span><DatePicker label="Workout date" value={f.date} max={dayKey()} quick={['today']} onChange={(v) => setF({ ...f, date: v })} /></div>
         <label className="field">Duration (min)<input className="input" type="number" min="1" value={f.min} onChange={set('min')} /></label>
       </div>
       <div className="grid2">

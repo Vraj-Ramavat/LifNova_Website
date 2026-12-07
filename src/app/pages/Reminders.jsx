@@ -1,3 +1,4 @@
+import DatePicker from '../DatePicker'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useStore } from '../../lib/store'
@@ -36,7 +37,7 @@ function ReminderForm({ initial, onSave, onCancel, busy }) {
       </div>
       <div className="grid2">
         <label className="field">Time<input className="input" type="time" required value={f.time_of_day} onChange={(e) => set('time_of_day', e.target.value)} /></label>
-        {f.repeat === 'once' && <label className="field">Date<input className="input" type="date" min={dayKey()} required value={f.on_date || ''} onChange={(e) => set('on_date', e.target.value)} /></label>}
+        {f.repeat === 'once' && <div className="field"><span>Date</span><DatePicker label="Date" value={f.on_date || ''} min={dayKey()} onChange={(v) => set('on_date', v)} /></div>}
       </div>
       {f.repeat === 'days' && (
         <div className="day-pick">{DAY_LABELS.map((d, i) => (

@@ -1,12 +1,14 @@
+import MonthCity from '../MonthCity'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
-import { DOW, addDays, dayKey, longDate, uid, weekDays } from '../../lib/util'
+import { DOW, addDays, dayKey, fromKey, longDate, uid, weekDays } from '../../lib/util'
 import { Card, Check, FocusTimer, PageHead, Stat } from '../ui'
 import { scheduleAction, suggestedSteps, toggleTask } from '../helpers'
 
 export default function Planner() {
-  const { doc, update, bump } = useStore()
+  const { doc, update, bump, reminders } = useStore()
+  const [mode, setMode] = useState('week')
   const [ref, setRef] = useState(new Date())
   const [sel, setSel] = useState(dayKey())
   const [title, setTitle] = useState('')
@@ -22,10 +24,23 @@ export default function Planner() {
   return (
     <div className="page">
       <PageHead kicker={`${days[0].toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} – ${days[6].toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`} title="Know exactly what to do next">
-        <button className="icon-btn" onClick={() => setRef(addDays(ref, -7))} aria-label="Previous week">‹</button>
-        <button className="btn btn-ghost btn-xs" onClick={() => { setRef(new Date()); setSel(dayKey()) }}>Today</button>
-        <button className="icon-btn" onClick={() => setRef(addDays(ref, 7))} aria-label="Next week">›</button>
+        <div className="seg" role="tablist" aria-label="Calendar view">
+          <button role="tab" aria-selected={mode === 'week'} className={mode === 'week' ? 'on' : ''} onClick={() => setMode('week')}>Week</button>
+          <button role="tab" aria-selected={mode === 'month'} className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month · 3D</button>
+        </div>
+        {mode === 'week' && <>
+          <button className="icon-btn" onClick={() => setRef(addDays(ref, -7))} aria-label="Previous week">‹</button>
+          <button className="btn btn-ghost btn-xs" onClick={() => { setRef(new Date()); setSel(dayKey()) }}>Today</button>
+          <button className="icon-btn" onClick={() => setRef(addDays(ref, 7))} aria-label="Next week">›</button>
+        </>}
       </PageHead>
+      {mode === 'month' && (
+        <Card>
+          <MonthCity doc={doc} reminders={reminders} selected={sel} onSelect={setSel} />
+          <div className="row end"><button className="btn btn-lav btn-sm" onClick={() => { setRef(fromKey(sel)); setMode('week') }}>Plan this day →</button></div>
+        </Card>
+      )}
+      {mode === 'week' && <>
       <div className="week-strip">
         {days.map((d, i) => {
           const k = dayKey(d)
@@ -77,6 +92,7 @@ export default function Planner() {
           <Card><FocusTimer /></Card>
         </div>
       </div>
+      </>}
     </div>
   )
 }

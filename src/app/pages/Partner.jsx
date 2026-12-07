@@ -1,3 +1,4 @@
+import DatePicker from '../DatePicker'
 import { lazyWithReload } from '../../lib/lazy'
 import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -246,7 +247,7 @@ export default function Partner() {
             <label className="field">Goal name<input className="input" value={suggest.title} onChange={(e) => setSuggest({ ...suggest, title: e.target.value })} /></label>
             <div className="grid2">
               {suggest.goal.target ? <label className="field">Target<input className="input" type="number" value={suggest.target} onChange={(e) => setSuggest({ ...suggest, target: e.target.value })} /></label> : null}
-              <label className="field">Deadline<input className="input" type="date" value={suggest.deadline} onChange={(e) => setSuggest({ ...suggest, deadline: e.target.value })} /></label>
+              <div className="field"><span>Deadline</span><DatePicker label="Deadline" value={suggest.deadline} min={dayKey()} quick={['endMonth', 'in3m', 'in6m', 'end2027']} onChange={(v) => setSuggest({ ...suggest, deadline: v })} /></div>
             </div>
             <label className="field">Add a milestone<input className="input" value={suggest.milestone} onChange={(e) => setSuggest({ ...suggest, milestone: e.target.value })} placeholder="e.g. Run 15 km" /></label>
             <label className="field">Note<input className="input" value={suggest.note} onChange={(e) => setSuggest({ ...suggest, note: e.target.value })} placeholder="I think you can do more ♡" /></label>

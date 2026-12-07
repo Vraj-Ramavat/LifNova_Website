@@ -141,3 +141,6 @@ label.field { display: grid; gap: .35em; font-size: .82rem; font-weight: 600; co
   background: var(--ink); color: var(--bg); padding: .8em 1.2em; border-radius: 14px; font-size: .9rem;
   box-shadow: var(--shadow); display: flex; gap: 1em; align-items: center; max-width: 90vw;
 }
+.grid2 { align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+@media (max-width: 640px) { .grid3 { grid-template-columns: 1fr 1fr; } }

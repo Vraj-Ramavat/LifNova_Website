@@ -1,3 +1,4 @@
+import DatePicker from '../DatePicker'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../../lib/store'
@@ -13,14 +14,12 @@ export function GoalForm({ initial, onSave, onCancel }) {
     <form className="form" onSubmit={(e) => { e.preventDefault(); if (f.title.trim()) onSave(f) }}>
       <label className="field">Goal<input className="input" autoFocus value={f.title} onChange={set('title')} placeholder="Run a half marathon" /></label>
       <label className="field">Life File<select className="select" value={f.folder} onChange={set('folder')}>{FOLDERS.map((x) => <option key={x.id} value={x.id}>{x.emoji} {x.name}</option>)}</select></label>
-      <div className="grid2">
+      <div className="grid3">
         <label className="field">Target number (optional)<input className="input" type="number" min="0" value={f.target ?? ''} onChange={set('target')} placeholder="e.g. 100000" /></label>
         <label className="field">Unit<input className="input" value={f.unit} onChange={set('unit')} placeholder="₹, km, books" /></label>
-      </div>
-      <div className="grid2">
         <label className="field">Already done<input className="input" type="number" min="0" value={f.current ?? ''} onChange={set('current')} placeholder="0" /></label>
-        <label className="field">Deadline<input className="input" type="date" value={f.deadline || ''} onChange={set('deadline')} /></label>
       </div>
+      <div className="field"><span>Deadline</span><DatePicker label="Deadline" value={f.deadline || ''} min={dayKey()} quick={['endMonth', 'in3m', 'in6m', 'end2027']} onChange={(v) => setF({ ...f, deadline: v })} /></div>
       <p className="mono small muted">Measurable goals track a number. Others track milestones.</p>
       <div className="row end"><button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancel</button><button className="btn btn-lav btn-sm">Save goal</button></div>
     </form>
