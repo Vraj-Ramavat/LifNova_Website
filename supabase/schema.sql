@@ -59,8 +59,8 @@ create table if not exists founder_codes (
   code text primary key,
   uses_left int not null default 2
 );
--- Your free founders' pass (you + your partner = 2 uses). Change the code!
-insert into founder_codes (code, uses_left) values ('LIFNOVA-FOUNDERS', 2) on conflict do nothing;
+-- Founders' codes are NOT stored in this repo. Add yours privately in the SQL editor:
+--   insert into founder_codes (code, uses_left) values ('YOUR-SECRET-CODE', 2);
 
 -- helpers ------------------------------------------------------------------
 create or replace function partner_of(me uuid) returns uuid

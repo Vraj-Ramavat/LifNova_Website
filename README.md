@@ -33,12 +33,12 @@ With no settings, the app runs in **local mode**: accounts and data stay in the 
 
 For real accounts, sync across phones and server-enforced partner privacy:
 1. Create a free project at supabase.com.
-2. Run `supabase/schema.sql` in the SQL editor. **Change the founders' code** at the top first.
+2. Run `supabase/schema.sql` in the SQL editor, then add your private founders' code with the `insert into founder_codes` line shown in that file.
 3. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (also add them in Vercel → Environment variables).
 
 ## Founders' pass (free for the two of you)
 - Local mode: the code comes from `VITE_FOUNDER_CODES` (default `LIFNOVA-FOUNDERS`).
-- Supabase: the `founder_codes` table (2 uses). Redeem it on the landing page, at sign-up, or in Settings.
+- Supabase: the `founder_codes` table. Add codes privately in the SQL editor, never in the repo. Redeem it on the landing page, at sign-up, or in Settings.
 
 ## Payments
 Prices are set in `src/lib/config.js` (₹999 early access, ₹1,499 regular). No payment gateway is connected yet. "Get access" currently opens sign-up. Connect Razorpay checkout before charging people.
