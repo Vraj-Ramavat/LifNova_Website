@@ -9,8 +9,8 @@ import { createClient } from '@supabase/supabase-js'
 import { uid } from './util'
 import { newDoc, newShared, buildPartnerView } from './defaults'
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL
-const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY
+const URL_ = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL
+const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 export const MODE = URL_ && KEY_ ? 'supabase' : 'local'
 
 /* ------------------------------------------------------------------ LOCAL */
