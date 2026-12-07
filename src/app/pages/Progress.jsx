@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useStore } from '../../lib/store'
-import { MONTHS, addDays, dayKey, goalProgress, isGoalDone, streakFrom, weekStart } from '../../lib/util'
-import { Card, PageHead, Stat } from '../ui'
+import { MONTHS, addDays, dayKey, fromKey, goalProgress, isGoalDone, streakFrom, weekStart } from '../../lib/util'
+import MonthCity from '../MonthCity'
+import { Card, Modal, PageHead, Stat } from '../ui'
 import { overall } from '../helpers'
 
-export function Heatmap({ activity, color = 'var(--lav)' }) {
+export function Heatmap({ activity, color = 'var(--lav)', onPick }) {
   // last 53 weeks, Monday-first columns
   const end = new Date()
   const start = addDays(weekStart(end), -52 * 7)
@@ -24,7 +25,13 @@ export function Heatmap({ activity, color = 'var(--lav)' }) {
         {cols.map((col, i) => (
           <div key={i} className="hm-col">
             <span className="mono hm-m">{col[0].m}</span>
-            {col.map((c) => <i key={c.k} title={`${c.k} · ${c.v > 0 ? c.v + ' wins' : 'rest'}`} style={{ background: c.v < 0 ? 'transparent' : c.v ? color : 'var(--line)', opacity: c.v > 0 ? 0.35 + Math.min(4, c.v) * 0.16 : 1 }} />)}
+            {col.map((c) => {
+              const style = { background: c.v < 0 ? 'transparent' : c.v ? color : 'var(--line)', opacity: c.v > 0 ? 0.35 + Math.min(4, c.v) * 0.16 : 1 }
+              const label = `${fromKey(c.k).toDateString()} · ${c.v > 0 ? c.v + ' wins' : 'rest'}`
+              return onPick && c.v >= 0
+                ? <button key={c.k} type="button" className="hm-cell" title={`${label} — open this month in 3D`} aria-label={`${label}. Open this month in 3D`} style={style} onClick={() => onPick(c.k)} />
+                : <i key={c.k} title={label} style={style} />
+            })}
           </div>
         ))}
       </div>
@@ -55,7 +62,8 @@ export function LineChart({ points, unit = '', color = 'var(--lav)', height = 16
 }
 
 export default function Progress() {
-  const { doc } = useStore()
+  const { doc, reminders } = useStore()
+  const [cityDay, setCityDay] = useState(null)
   const measurable = doc.goals.filter((g) => g.target)
   const [gid, setGid] = useState(measurable[0]?.id || '')
   const g = doc.goals.find((x) => x.id === gid)
@@ -74,7 +82,14 @@ export default function Progress() {
         <Stat label="Active days" value={Object.keys(doc.activity).length} />
         <Stat label="Current streak" value={`${streakFrom(doc.activity)}d`} />
       </div>
-      <Card kicker="365 days of becoming" title="A record, not a scoreboard"><Heatmap activity={doc.activity} /></Card>
+      <Card kicker="365 days of becoming" title="A record, not a scoreboard"
+        action={<button className="btn btn-ghost btn-xs" onClick={() => setCityDay(dayKey())}>View in 3D</button>}>
+        <Heatmap activity={doc.activity} onPick={setCityDay} />
+        <p className="mono small muted">Tap any day to see its month as a 3D glass city.</p>
+      </Card>
+      <Modal wide open={!!cityDay} onClose={() => setCityDay(null)} title="Your month, in 3D">
+        {cityDay && <MonthCity key={cityDay.slice(0, 7)} doc={doc} reminders={reminders} selected={cityDay} onSelect={setCityDay} />}
+      </Modal>
       <div className="two">
         <Card kicker="Measured progress" title={g ? g.title : 'Pick a measurable goal'} action={measurable.length > 1 && (
           <select className="select sm" value={gid} onChange={(e) => setGid(e.target.value)} aria-label="Goal">{measurable.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>)}>

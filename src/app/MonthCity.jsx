@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
 import { DOW, MONTHS, dayKey, fromKey } from '../lib/util'
 
-/** wins on a day = tasks done + habits ticked + workouts logged */
+/** wins on a day = steps done + habits ticked + workouts (or more, if milestones/progress were logged) */
 export function dayStats(doc, k) {
   const tasks = doc.tasks.filter((t) => t.date === k)
   const habits = doc.habits.filter((h) => h.log[k])
   const workouts = doc.fitness.workouts.filter((w) => w.date === k)
   const deadlines = doc.goals.filter((g) => g.deadline === k)
-  return { tasks, tasksDone: tasks.filter((t) => t.done).length, habits, workouts, deadlines, wins: tasks.filter((t) => t.done).length + habits.length + workouts.length }
+  const counted = tasks.filter((t) => t.done).length + habits.length + workouts.length
+  // same number the 365-day heatmap shows (also counts milestones and recorded progress)
+  const wins = Math.max(counted, doc.activity?.[k] || 0)
+  return { tasks, tasksDone: tasks.filter((t) => t.done).length, habits, workouts, deadlines, wins, other: wins - counted }
 }
 
 /**
@@ -96,6 +99,7 @@ export default function MonthCity({ doc, reminders = [], selected, onSelect }) {
             <li>☰ {picked.tasksDone}/{picked.tasks.length} steps done</li>
             <li>✓ {picked.habits.length} habit{picked.habits.length === 1 ? '' : 's'} ticked{picked.habits.length ? ` — ${picked.habits.map((h) => h.name).join(', ')}` : ''}</li>
             <li>💪 {picked.workouts.length ? picked.workouts.map((w) => `${w.type} ${w.min} min`).join(', ') : 'No workout'}</li>
+            {picked.other > 0 && <li>✦ {picked.other} other win{picked.other === 1 ? '' : 's'} — milestones and recorded progress</li>}
             {picked.deadlines.map((g) => <li key={g.id}>🎯 Deadline: {g.title}</li>)}
             {picked.rem.map((r) => <li key={r.id}>🔔 {r.title} at {r.time_of_day.slice(0, 5)}</li>)}
           </ul>

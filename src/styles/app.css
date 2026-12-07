@@ -455,3 +455,6 @@
 .mc-detail { padding: .9rem 1rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card-solid); }
 .mc-detail ul { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .3rem; font-size: .88rem; color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .mc-city, .dp-grid, .dp-pop { transition: none; animation: none; } }
+.hm-cell { width: 100%; aspect-ratio: 1; border-radius: 3px; display: block; border: none; padding: 0; cursor: pointer; transition: transform .15s, outline-color .15s; outline: 2px solid transparent; outline-offset: 1px; }
+.hm-cell:hover, .hm-cell:focus-visible { transform: scale(1.6); outline-color: var(--ink); position: relative; z-index: 2; }
+.modal.wide { width: min(980px, 100%); }
