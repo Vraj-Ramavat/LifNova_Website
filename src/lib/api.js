@@ -14,6 +14,11 @@ const URL_ = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SU
 const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 export const MODE = URL_ && KEY_ ? 'supabase' : 'local'
 
+const emptyView = (name) => ({
+  profile: { name: name || 'Your partner', word: '', photo: null }, privacy: {}, activity: {},
+  goals: [], workouts: [], habits: [], daily: {}, body: [], pending: true,
+})
+
 /* ------------------------------------------------------------------ LOCAL */
 const LS = 'lifnova_db_v1'
 const read = () => {
@@ -108,7 +113,7 @@ const local = {
     db.suggestions = db.suggestions.filter((s) => s.pairId !== pairId)
     write(); emit()
   },
-  async loadPartnerView(partnerId) { return structuredClone(db.views[partnerId] || null) },
+  async loadPartnerView(partnerId) { return structuredClone(db.views[partnerId] || emptyView(db.users[partnerId]?.name)) },
   async loadShared(pairId) { return structuredClone(db.shared[pairId] || newShared()) },
   async saveShared(pairId, data) { db.shared[pairId] = data; write(); emit() },
   async listSuggestions(id) { return db.suggestions.filter((s) => s.to === id || s.from === id) },
@@ -186,9 +191,16 @@ function makeSupabase() {
     },
     async loadDoc(id) {
       const row = must(await sb.from('user_docs').select('doc').eq('user_id', id).maybeSingle())
-      if (row?.doc) return row.doc
+      if (row?.doc) {
+        // make sure the partner-visible summary exists (older accounts may not have one yet)
+        const v = must(await sb.from('partner_views').select('user_id').eq('user_id', id).maybeSingle())
+        if (!v) await this.saveDoc(id, row.doc)
+        return row.doc
+      }
       const prof = must(await sb.from('profiles').select('name').eq('id', id).maybeSingle())
-      return newDoc(prof?.name || 'Friend')
+      const doc = newDoc(prof?.name || 'Friend')
+      await this.saveDoc(id, doc) // first visit: save right away so a partner can see this account
+      return doc
     },
     async saveDoc(id, doc) {
       must(await sb.from('user_docs').upsert({ user_id: id, doc, updated_at: new Date().toISOString() }))
@@ -205,7 +217,10 @@ function makeSupabase() {
     async unlink() { must(await sb.rpc('unlink_pair')) },
     async loadPartnerView(pid) {
       const r = must(await sb.from('partner_views').select('view').eq('user_id', pid).maybeSingle())
-      return r?.view || null
+      if (r?.view) return r.view
+      // partner hasn't opened LIFNOVA since linking — show their name with an empty summary
+      const prof = must(await sb.from('profiles').select('name').eq('id', pid).maybeSingle())
+      return emptyView(prof?.name)
     },
     async loadShared(pairId) {
       const r = must(await sb.from('shared_docs').select('doc').eq('pair_id', pairId).maybeSingle())

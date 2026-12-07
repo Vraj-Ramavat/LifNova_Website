@@ -89,7 +89,7 @@ export default function Partner() {
   const [chal, setChal] = useState(false)
 
   if (!pair) return <Connect />
-  if (!partner || !shared) return <div className="page"><p className="muted">Loading your partner…</p></div>
+  if (!partner || !shared) return <div className="page"><p className="muted">Loading your partner…</p><button className="btn btn-ghost btn-sm" onClick={reload}>Try again</button></div>
 
   const pName = partner.profile.name
   const myWeek = workoutsInWeek(doc.fitness.workouts).length
@@ -160,6 +160,12 @@ export default function Partner() {
           <b>{pName}</b><Ring value={overall(partner.goals || [])} size={58} stroke={5} color="var(--peach)" /><small className="mono">{streakFrom(partner.activity)}d streak</small>
         </div>
       </div>
+
+      {partner.pending && (
+        <Card kicker="Almost there" title={`Waiting for ${pName} to open LIFNOVA`}>
+          <p className="muted">You’re linked ♡ {pName}’s goals, workouts and streak will appear here as soon as they open LIFNOVA once on their phone.</p>
+        </Card>
+      )}
 
       {inbox.length > 0 && (
         <Card kicker={`${inbox.length} waiting for you`} title={`Suggestions from ${pName}`} className="inbox">
