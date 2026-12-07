@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazyWithReload } from '../lib/lazy'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import TideToggle from '../components/TideToggle'
 import { useTheme } from '../lib/theme'
@@ -7,7 +8,7 @@ import { PRICING } from '../lib/config'
 import { inr } from '../lib/util'
 import '../styles/landing.css'
 
-const HeartScene = lazy(() => import('./HeartScene'))
+const HeartScene = lazyWithReload(() => import('./HeartScene'))
 
 /* where the heart flies, section by section (x/y as fractions of the viewport) */
 const KEYS = [

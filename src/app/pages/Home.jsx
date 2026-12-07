@@ -1,11 +1,12 @@
-import { lazy, Suspense } from 'react'
+import { lazyWithReload } from '../../lib/lazy'
+import { Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
 import { dayKey, greeting, longDate, longestStreak, streakFrom, isGoalDone } from '../../lib/util'
 import { Card, Check, FocusTimer, Ring, Stat } from '../ui'
 import { nextMilestones, overall, tasksOn, toggleTask, workoutsInWeek } from '../helpers'
 
-const FaceFrame3D = lazy(() => import('../FaceFrame3D'))
+const FaceFrame3D = lazyWithReload(() => import('../FaceFrame3D'))
 
 export default function Home() {
   const { doc, update, bump, partner } = useStore()

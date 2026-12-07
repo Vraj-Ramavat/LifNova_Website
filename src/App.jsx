@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { lazyWithReload } from './lib/lazy'
+import { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Landing from './landing/Landing'
 import SignIn from './app/SignIn'
 import { useStore } from './lib/store'
 
-const AppShell = lazy(() => import('./app/AppShell'))
+const AppShell = lazyWithReload(() => import('./app/AppShell'))
 
 function Protected({ children }) {
   const { user } = useStore()

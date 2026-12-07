@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazyWithReload } from '../../lib/lazy'
+import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../lib/store'
 import { MODE } from '../../lib/api'
@@ -6,7 +7,7 @@ import { addDays, dayKey, goalProgress, streakFrom, uid } from '../../lib/util'
 import { Bar, Card, Check, Empty, Modal, PageHead, Ring, Stat } from '../ui'
 import { overall, workoutsInWeek } from '../helpers'
 
-const FaceFrame3D = lazy(() => import('../FaceFrame3D'))
+const FaceFrame3D = lazyWithReload(() => import('../FaceFrame3D'))
 
 function sharedStreak(a = {}, b = {}) {
   let d = new Date()
