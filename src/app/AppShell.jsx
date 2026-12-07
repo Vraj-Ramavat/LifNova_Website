@@ -1,0 +1,97 @@
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import TideToggle from '../components/TideToggle'
+import { useStore } from '../lib/store'
+import { MODE } from '../lib/api'
+import Home from './pages/Home'
+import LifeFiles from './pages/LifeFiles'
+import Goals from './pages/Goals'
+import Vision from './pages/Vision'
+import Planner from './pages/Planner'
+import Bingo from './pages/Bingo'
+import Habits from './pages/Habits'
+import Progress from './pages/Progress'
+import Fitness from './pages/Fitness'
+import Partner from './pages/Partner'
+import Settings from './pages/Settings'
+import '../styles/app.css'
+
+const NAV = [
+  ['My everyday', [['', 'Home', '⌂'], ['planner', 'Daily planner', '☰'], ['habits', 'Habit tracker', '✓'], ['fitness', 'Fitness', '◆']]],
+  ['My 2027', [['files', 'The Life Files', '▤'], ['goals', 'My goals', '◎'], ['vision', 'Vision board', '✦'], ['bingo', 'Goal bingo', '▦']]],
+  ['Together', [['partner', 'Partner', '♡']]],
+  ['My progress', [['progress', 'Progress & consistency', '↗']]],
+  ['Account', [['settings', 'Settings', '⚙']]],
+]
+const MOBILE = [['', 'Home', '⌂'], ['planner', 'Plan', '☰'], ['fitness', 'Fitness', '◆'], ['goals', 'Goals', '◎'], ['partner', 'Partner', '♡']]
+
+export default function AppShell() {
+  const { doc, user, saveState, error, setError, suggestions } = useStore()
+  const [menu, setMenu] = useState(false)
+  const loc = useLocation()
+  useEffect(() => { setMenu(false); window.scrollTo(0, 0) }, [loc.pathname])
+  if (!doc) return <div className="boot">LIFNOVA</div>
+  const inbox = suggestions.filter((s) => s.to === user.id && s.status === 'pending').length
+
+  const link = ([to, label, icon]) => (
+    <NavLink key={to} to={`/app/${to}`} end={to === ''} className={({ isActive }) => `side-link ${isActive ? 'on' : ''}`}>
+      <i>{icon}</i><span>{label}</span>{to === 'partner' && inbox > 0 && <em className="badge-dot">{inbox}</em>}
+    </NavLink>
+  )
+
+  return (
+    <div className="app">
+      <aside className={`side ${menu ? 'open' : ''}`}>
+        <NavLink to="/" className="side-brand">LIFNOVA<sup>®</sup><small className="hand">life, newly begun.</small></NavLink>
+        <nav>
+          {NAV.map(([g, items]) => (
+            <div key={g} className="side-group"><span className="mono">{g}</span>{items.map(link)}</div>
+          ))}
+        </nav>
+        <div className="side-foot">
+          <span className={`mono save ${saveState}`}>{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'All changes saved'}</span>
+          <div className="side-user"><div className="avatar">{doc.profile.photo ? <img src={doc.profile.photo} alt="" /> : doc.profile.name.slice(0, 1)}</div>
+            <div><b>{doc.profile.name}</b><small className="mono">{user.plan === 'founder' ? 'Founders’ pass' : '2027 edition'}</small></div></div>
+        </div>
+      </aside>
+      {menu && <div className="side-scrim" onClick={() => setMenu(false)} />}
+
+      <div className="main">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setMenu(true)} aria-label="Open menu">≡</button>
+          <span className="mono top-date">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          <div className="row">
+            {MODE === 'local' && <span className="mono local-pill" title="Data is stored in this browser. Connect Supabase to sync.">Local mode</span>}
+            <TideToggle />
+          </div>
+        </header>
+        {error && <div className="toast"><span>{error}</span><button className="btn btn-xs btn-ghost" onClick={() => setError(null)}>OK</button></div>}
+        <main className="content">
+          <Routes>
+            <Route index element={<Home />} />
+            <Route path="files" element={<LifeFiles />} />
+            <Route path="goals" element={<Goals />} />
+            <Route path="goals/:id" element={<Goals />} />
+            <Route path="vision" element={<Vision />} />
+            <Route path="planner" element={<Planner />} />
+            <Route path="bingo" element={<Bingo />} />
+            <Route path="habits" element={<Habits />} />
+            <Route path="progress" element={<Progress />} />
+            <Route path="fitness" element={<Fitness />} />
+            <Route path="partner" element={<Partner />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="*" element={<Navigate to="/app" replace />} />
+          </Routes>
+        </main>
+      </div>
+
+      <nav className="bottom-nav">
+        {MOBILE.map(([to, label, icon]) => (
+          <NavLink key={to} to={`/app/${to}`} end={to === ''} className={({ isActive }) => (isActive ? 'on' : '')}>
+            <i>{icon}</i><span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
