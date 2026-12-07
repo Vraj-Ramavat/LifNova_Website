@@ -60,6 +60,7 @@ function DeviceCard() {
   const check = async () => {
     if (!pushSupported()) return setState(isIOS() && !isStandalone() ? 'ios-install' : 'unsupported')
     if (Notification.permission === 'denied') return setState('denied')
+    if (MODE === 'local') return setState(Notification.permission === 'granted' ? 'on' : 'off')
     const sub = await currentSubscription()
     setState(sub && Notification.permission === 'granted' ? 'on' : 'off')
   }
@@ -67,7 +68,7 @@ function DeviceCard() {
 
   const enable = async () => {
     setBusy(true)
-    try { const sub = await enablePush(); await api.savePushSub(sub); await check() } catch (e) { setError(e.message); await check() } finally { setBusy(false) }
+    try { const sub = await enablePush(MODE === 'local'); if (sub) await api.savePushSub(sub); await check() } catch (e) { setError(e.message); await check() } finally { setBusy(false) }
   }
   const disable = async () => {
     setBusy(true)

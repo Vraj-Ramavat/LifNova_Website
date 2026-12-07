@@ -142,14 +142,16 @@ export async function currentSubscription() {
 }
 
 /** Ask permission and register this device for push. Returns the subscription JSON. */
-export async function enablePush() {
+export async function enablePush(localOnly = false) {
   if (!pushSupported()) throw new Error(isIOS() && !isStandalone()
     ? 'On iPhone, first tap Share → “Add to Home Screen”, open LIFNOVA from there, then enable reminders.'
     : 'This browser doesn’t support notifications.')
+  if (!VAPID_PUBLIC_KEY && !localOnly) throw new Error('Push isn’t set up yet: add VITE_VAPID_PUBLIC_KEY in Vercel (see supabase/README-reminders.md).')
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error('Notifications are blocked. Allow them for this site in your browser settings, then try again.')
   const reg = await navigator.serviceWorker.register('/sw.js')
   await navigator.serviceWorker.ready
+  if (localOnly) return null // local mode: the open app shows notifications itself
   let sub = await reg.pushManager.getSubscription()
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC_KEY) })
   return sub.toJSON()
