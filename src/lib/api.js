@@ -9,6 +9,7 @@ import { createClient } from '@supabase/supabase-js'
 import { uid } from './util'
 import { newDoc, newShared, buildPartnerView } from './defaults'
 import { nextOccurrence } from './reminders'
+import { LEGAL_VERSION } from './config'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL
 const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -50,13 +51,14 @@ const local = {
     const id = db.session
     if (!id || !db.users[id]) return null
     const u = db.users[id]
-    return { id, email: u.email, name: u.name, plan: u.plan }
+    return { id, email: u.email, name: u.name, plan: u.plan, consent: u.consent || null }
   },
   async signUp(email, password, name) {
     email = email.trim().toLowerCase()
     if (Object.values(db.users).some((u) => u.email === email)) throw new Error('An account with this email already exists on this device.')
     const id = uid()
-    db.users[id] = { email, name, pw: await hash(password), plan: 'member', created: Date.now() }
+    db.users[id] = { email, name, pw: await hash(password), plan: 'member', created: Date.now(),
+      consent: { version: LEGAL_VERSION, at: new Date().toISOString(), adult: true } }
     db.docs[id] = newDoc(name)
     db.views[id] = buildPartnerView(db.docs[id])
     db.session = id
@@ -72,6 +74,22 @@ const local = {
     return this.getUser()
   },
   async signOut() { db.session = null; write(); emit() },
+  async recordConsent() {
+    const u = db.users[db.session]
+    if (u) u.consent = { version: LEGAL_VERSION, at: new Date().toISOString(), adult: true }
+    write(); emit()
+  },
+  async deleteAccount(id) {
+    delete db.users[id]; delete db.docs[id]; delete db.views[id]
+    const gone = db.pairs.filter((p) => p.a === id || p.b === id).map((p) => p.id)
+    db.pairs = db.pairs.filter((p) => !gone.includes(p.id))
+    gone.forEach((pid) => delete db.shared[pid])
+    db.suggestions = db.suggestions.filter((x) => x.from !== id && x.to !== id)
+    db.reminders = (db.reminders || []).filter((r) => r.user_id !== id)
+    for (const [c, v] of Object.entries(db.invites)) if (v === id) delete db.invites[c]
+    db.session = null
+    write(); emit()
+  },
   async resetPassword() {
     throw new Error('In local mode passwords are stored on this device only. Create a new account, or connect Supabase for email resets.')
   },
@@ -177,15 +195,29 @@ function makeSupabase() {
       const { data } = await sb.auth.getUser()
       if (!data?.user) return null
       const prof = must(await sb.from('profiles').select('name, plan').eq('id', data.user.id).maybeSingle()) || {}
-      return { id: data.user.id, email: data.user.email, name: prof.name || data.user.user_metadata?.name, plan: prof.plan || 'member' }
+      const m = data.user.user_metadata || {}
+      return { id: data.user.id, email: data.user.email, name: prof.name || m.name, plan: prof.plan || 'member',
+        consent: m.consent_version ? { version: m.consent_version, at: m.consent_at, adult: !!m.adult_confirmed } : null }
     },
     async signUp(email, password, name) {
-      const res = must(await sb.auth.signUp({ email, password, options: { data: { name } } }))
+      const res = must(await sb.auth.signUp({ email, password, options: {
+        data: { name, consent_version: LEGAL_VERSION, consent_at: new Date().toISOString(), adult_confirmed: true },
+        emailRedirectTo: window.location.origin + '/signin',
+      } }))
       if (!res.session) throw new Error('Check your inbox to confirm your email, then sign in.')
       return this.getUser()
     },
     async signIn(email, password) { must(await sb.auth.signInWithPassword({ email, password })); return this.getUser() },
     async signOut() { await sb.auth.signOut() },
+    async recordConsent() {
+      must(await sb.auth.updateUser({ data: { consent_version: LEGAL_VERSION, consent_at: new Date().toISOString(), adult_confirmed: true } }))
+      subs.forEach((f) => f())
+    },
+    async deleteAccount() {
+      try { const reg = await navigator.serviceWorker?.getRegistration(); const sub = await reg?.pushManager.getSubscription(); await sub?.unsubscribe() } catch { /* ignore */ }
+      must(await sb.rpc('delete_my_account'))
+      try { await sb.auth.signOut() } catch { /* session already gone */ }
+    },
     async resetPassword(email) {
       must(await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/signin' }))
     },

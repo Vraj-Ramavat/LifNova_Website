@@ -37,8 +37,8 @@ export function newDoc(name = 'Friend') {
     profile: {
       name,
       word: 'Begin',
-      affirmation: 'I am becoming the person who keeps their promises.',
-      quote: 'Every small thing I finish makes me more myself.',
+      affirmation: 'This year I start, and I keep going.',
+      quote: 'Done is better than perfect.',
       photo: null,
     },
     goals: [],
@@ -151,11 +151,11 @@ export function demoDoc(name = 'Hawks') {
   ;[0, 1, 3, 5, 6, 8, 10, 15, 16, 19].forEach((i) => (d.bingo[i].done = true))
   d.bingo[0].goalId = null
   d.vision.pins = [
-    { id: uid(), type: 'quote', text: 'strong, not skinny', x: 6, y: 8, r: -4, color: 'lav' },
+    { id: uid(), type: 'quote', text: 'run without stopping', x: 6, y: 8, r: -4, color: 'lav' },
     { id: uid(), type: 'quote', text: 'mountains in May', x: 38, y: 14, r: 3, color: 'mint', goalId: trip.id },
     { id: uid(), type: 'quote', text: 'my own studio', x: 66, y: 6, r: -2, color: 'peach', goalId: biz.id },
-    { id: uid(), type: 'quote', text: 'I am allowed to want a big life.', x: 12, y: 52, r: 2, color: 'paper' },
-    { id: uid(), type: 'quote', text: 'quiet money', x: 50, y: 58, r: -3, color: 'mint', goalId: save.id },
+    { id: uid(), type: 'quote', text: 'This is my year.', x: 12, y: 52, r: 2, color: 'paper' },
+    { id: uid(), type: 'quote', text: 'savings I don’t touch', x: 50, y: 58, r: -3, color: 'mint', goalId: save.id },
     { id: uid(), type: 'quote', text: 'finish line, together', x: 72, y: 48, r: 4, color: 'lav', goalId: run.id },
   ]
   return d

@@ -45,7 +45,7 @@ export default function Home() {
       </div>
 
       <div className="home-grid">
-        <Card kicker="Today · little steps" title={longDate()} action={<span className="mono muted">{done} of {today.length} done</span>}>
+        <Card kicker="Today’s plan" title={longDate()} action={<span className="mono muted">{done} of {today.length} done</span>}>
           {today.length === 0 ? (
             <p className="muted">Nothing planned yet. <Link to="/app/planner">Plan today →</Link></p>
           ) : (
@@ -62,7 +62,7 @@ export default function Home() {
         </Card>
 
         <div className="stack">
-          <Card kicker="Pinned to the wall" title="Next milestones">
+          <Card kicker="Coming up" title="Next milestones">
             {ms.length ? ms.map((m) => (
               <Link key={m.id + m.t} to={`/app/goals/${m.id}`} className="ms-row"><b>{m.t}</b><small className="muted">{m.goal}</small></Link>
             )) : <p className="muted">Add milestones to your goals to see them here.</p>}
@@ -83,7 +83,7 @@ export default function Home() {
           </Card>
         </div>
       </div>
-      <p className="hand footnote">progress is just promises kept out loud</p>
+      <p className="hand footnote">one good day at a time</p>
     </div>
   )
 }

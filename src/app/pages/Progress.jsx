@@ -75,14 +75,14 @@ export default function Progress() {
   }
   return (
     <div className="page">
-      <PageHead kicker="2027 · 365 days" title="Your little wins, adding up" />
+      <PageHead kicker="2027 · 365 days" title="Proof you showed up" />
       <div className="stats">
         <Stat label="Overall progress" value={`${Math.round(overall(doc.goals))}%`} accent />
         <Stat label="Goals achieved" value={doc.goals.filter(isGoalDone).length} />
         <Stat label="Active days" value={Object.keys(doc.activity).length} />
         <Stat label="Current streak" value={`${streakFrom(doc.activity)}d`} />
       </div>
-      <Card kicker="365 days of becoming" title="A record, not a scoreboard"
+      <Card kicker="Your year so far" title="Every day you showed up"
         action={<button className="btn btn-ghost btn-xs" onClick={() => setCityDay(dayKey())}>View in 3D</button>}>
         <Heatmap activity={doc.activity} onPick={setCityDay} />
         <p className="mono small muted">Tap any day to see its month as a 3D glass city.</p>
@@ -93,7 +93,7 @@ export default function Progress() {
       <div className="two">
         <Card kicker="Measured progress" title={g ? g.title : 'Pick a measurable goal'} action={measurable.length > 1 && (
           <select className="select sm" value={gid} onChange={(e) => setGid(e.target.value)} aria-label="Goal">{measurable.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>)}>
-          {g ? <><LineChart points={pts} unit={g.unit === '₹' ? '' : ''} /><p className="mono small muted">{g.unit === '₹' ? '₹' : ''}{Number(g.current).toLocaleString('en-IN')} of {g.unit === '₹' ? '₹' : ''}{Number(g.target).toLocaleString('en-IN')} {g.unit !== '₹' ? g.unit : ''} · recorded progress only. Checking off a planning task never moves the number.</p></>
+          {g ? <><LineChart points={pts} unit={g.unit === '₹' ? '' : ''} /><p className="mono small muted">{g.unit === '₹' ? '₹' : ''}{Number(g.current).toLocaleString('en-IN')} of {g.unit === '₹' ? '₹' : ''}{Number(g.target).toLocaleString('en-IN')} {g.unit !== '₹' ? g.unit : ''} · based on the progress you recorded.</p></>
             : <p className="muted">Give a goal a target number (₹, km, books…) to chart it here.</p>}
         </Card>
         <Card kicker="All goals" title="Where each one stands">

@@ -16,11 +16,12 @@ import Partner from './pages/Partner'
 import Settings from './pages/Settings'
 import Reminders from './pages/Reminders'
 import { showLocal } from '../lib/reminders'
+import ConsentGate from './ConsentGate'
 import '../styles/app.css'
 
 const NAV = [
   ['My everyday', [['', 'Home', '⌂'], ['planner', 'Daily planner', '☰'], ['habits', 'Habit tracker', '✓'], ['fitness', 'Fitness', '◆'], ['reminders', 'Reminders', '🔔']]],
-  ['My 2027', [['files', 'The Life Files', '▤'], ['goals', 'My goals', '◎'], ['vision', 'Vision board', '✦'], ['bingo', 'Goal bingo', '▦']]],
+  ['My 2027', [['files', 'Life areas', '▤'], ['goals', 'My goals', '◎'], ['vision', 'Vision board', '✦'], ['bingo', 'Goal bingo', '▦']]],
   ['Together', [['partner', 'Partner', '♡']]],
   ['My progress', [['progress', 'Progress & consistency', '↗']]],
   ['Account', [['settings', 'Settings', '⚙']]],
@@ -56,15 +57,16 @@ export default function AppShell() {
 
   const link = ([to, label, icon]) => (
     <NavLink key={to} to={`/app/${to}`} end={to === ''} className={({ isActive }) => `side-link ${isActive ? 'on' : ''}`}>
-      <i>{icon}</i><span>{label}</span>{to === 'partner' && inbox > 0 && <em className="badge-dot">{inbox}</em>}
+      <i aria-hidden="true">{icon}</i><span>{label}</span>{to === 'partner' && inbox > 0 && <em className="badge-dot">{inbox}</em>}
     </NavLink>
   )
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main">Skip to content</a>
       <aside className={`side ${menu ? 'open' : ''}`}>
         <NavLink to="/" className="side-brand">LIFNOVA<sup>®</sup><small className="hand">life, newly begun.</small></NavLink>
-        <nav>
+        <nav aria-label="Main">
           {NAV.map(([g, items]) => (
             <div key={g} className="side-group"><span className="mono">{g}</span>{items.map(link)}</div>
           ))}
@@ -87,7 +89,7 @@ export default function AppShell() {
           </div>
         </header>
         {error && <div className="toast"><span>{error}</span><button className="btn btn-xs btn-ghost" onClick={() => setError(null)}>OK</button></div>}
-        <main className="content">
+        <main className="content" id="main" tabIndex={-1}>
           <Routes>
             <Route index element={<Home />} />
             <Route path="files" element={<LifeFiles />} />
@@ -107,10 +109,11 @@ export default function AppShell() {
         </main>
       </div>
 
-      <nav className="bottom-nav">
+      <ConsentGate />
+      <nav className="bottom-nav" aria-label="Quick">
         {MOBILE.map(([to, label, icon]) => (
           <NavLink key={to} to={`/app/${to}`} end={to === ''} className={({ isActive }) => (isActive ? 'on' : '')}>
-            <i>{icon}</i><span>{label}</span>
+            <i aria-hidden="true">{icon}</i><span>{label}</span>
           </NavLink>
         ))}
       </nav>

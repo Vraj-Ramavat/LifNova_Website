@@ -65,7 +65,7 @@ function GoalDetail({ g }) {
             <button className="btn btn-lav btn-sm">Record</button>
           </form>
         ) : null}
-        <p className="mono small muted">Only recorded progress moves the number — ticking a planning task never does.</p>
+        <p className="mono small muted">Use Record to add real progress, like money saved or kilometres run. Finishing a step doesn’t change this number.</p>
       </Card>
 
       <div className="two">
@@ -98,7 +98,7 @@ function GoalDetail({ g }) {
             <input className="input mins" type="number" min="5" step="5" value={mins} onChange={(e) => setMins(e.target.value)} aria-label="Minutes" />
             <button className="btn btn-ghost btn-sm">Add</button>
           </form>
-          <p className="mono small muted">Steps sized to the time you have. Add them to today from here.</p>
+          <p className="mono small muted">Break the goal into steps that fit your day, then add them to today.</p>
         </Card>
       </div>
       <Modal open={edit} onClose={() => setEdit(false)} title="Edit goal">
@@ -118,7 +118,7 @@ export default function Goals() {
 
   return (
     <div className="page">
-      <PageHead kicker={`${doc.goals.length} goals · 2027`} title="Big goals, little steps">
+      <PageHead kicker={`${doc.goals.length} goals · 2027`} title="Your goals">
         <button className="btn btn-lav btn-sm" onClick={() => setAdding(true)}>+ New goal</button>
       </PageHead>
       {doc.goals.length === 0 ? (

@@ -58,17 +58,30 @@ export function Bar({ value = 0, alt }) {
 }
 
 export function Modal({ open, onClose, title, children, wide }) {
+  const box = useRef(null)
   useEffect(() => {
     if (!open) return
-    const k = (e) => e.key === 'Escape' && onClose()
+    const opener = document.activeElement
+    // move focus into the dialog (unless a field inside already took it)
+    setTimeout(() => { if (box.current && !box.current.contains(document.activeElement)) box.current.querySelector('input, select, textarea, button:not(.modal-x)')?.focus() }, 0)
+    const k = (e) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'Tab' && box.current) { // keep Tab inside the dialog
+        const f = [...box.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')]
+        if (!f.length) return
+        const first = f[0], last = f[f.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
+    }
     window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [open, onClose])
+    return () => { window.removeEventListener('keydown', k); opener?.focus?.() }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null
   return (
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <header><h3>{title}</h3><button className="icon-btn" onClick={onClose} aria-label="Close">×</button></header>
+      <div ref={box} className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+        <header><h3>{title}</h3><button className="icon-btn modal-x" onClick={onClose} aria-label="Close">×</button></header>
         {children}
       </div>
     </div>
@@ -169,8 +182,16 @@ export function PhotoCropper({ src, onCancel, onDone }) {
 
   return (
     <div className="cropper">
-      <div className="crop-view" style={{ width: VIEW, height: VIEW }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <img src={src} alt="" draggable={false} style={{ width: dw, height: dh, transform: `translate(${pos.x}px, ${pos.y}px)` }} />
+      <div className="crop-view" style={{ width: VIEW, height: VIEW }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        tabIndex={0} role="group" aria-label="Photo crop area. Use arrow keys to move the photo, plus and minus to zoom."
+        onKeyDown={(e) => {
+          const st = e.shiftKey ? 20 : 6
+          const d = { ArrowLeft: [st, 0], ArrowRight: [-st, 0], ArrowUp: [0, st], ArrowDown: [0, -st] }[e.key]
+          if (d) { e.preventDefault(); setOff(lim({ x: pos.x + d[0], y: pos.y + d[1] })) }
+          if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomTo(zoom + 0.2) }
+          if (e.key === '-') { e.preventDefault(); zoomTo(zoom - 0.2) }
+        }}>
+        <img src={src} alt="Photo being cropped" draggable={false} style={{ width: dw, height: dh, transform: `translate(${pos.x}px, ${pos.y}px)` }} />
         <div className="crop-guide" />
       </div>
       <div className="row center">

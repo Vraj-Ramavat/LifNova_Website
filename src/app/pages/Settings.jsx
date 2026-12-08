@@ -5,6 +5,7 @@ import { MODE } from '../../lib/api'
 import { PRIVACY_KEYS, demoDoc, newDoc } from '../../lib/defaults'
 import TideToggle from '../../components/TideToggle'
 import { Card, Modal, PageHead, PHOTO_SIZE, PhotoCropper } from '../ui'
+import { Link } from 'react-router-dom'
 
 export default function Settings() {
   const { user, doc, update, api, reload, setError, pair } = useStore()
@@ -13,6 +14,9 @@ export default function Settings() {
   const [raw, setRaw] = useState(null)
   const [code, setCode] = useState('')
   const [msg, setMsg] = useState('')
+  const [del, setDel] = useState(false)
+  const [confirmText, setConfirmText] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const p = doc.profile
   const setP = (k) => (e) => update((d) => { d.profile[k] = e.target.value })
 
@@ -103,7 +107,33 @@ export default function Settings() {
         </Card>
       </div>
 
+      <Card kicker="Legal & your data" title="Your agreements">
+        <p className="muted">{user.consent ? <>You agreed to the Terms and Privacy Policy on {new Date(user.consent.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.</> : 'You haven’t accepted the Terms yet.'}</p>
+        <p className="row"><Link to="/legal/privacy">Privacy Policy</Link><Link to="/legal/terms">Terms</Link><Link to="/legal/refund">Refunds</Link><Link to="/legal/cookies">Cookies</Link><Link to="/legal/contact">Contact & grievances</Link></p>
+      </Card>
+
+      <Card kicker="Danger zone" title="Delete my account" className="danger-zone">
+        <p className="muted">Permanently deletes your account and everything in it: goals, tasks, habits, workouts, body stats, photos, reminders and your partner link. Your partner keeps their own planner; your joint goals are removed. This can’t be undone — export a backup first if you want one.</p>
+        <div className="row"><button className="btn btn-danger btn-sm" onClick={() => { setConfirmText(''); setDel(true) }}>Delete my account…</button></div>
+      </Card>
+
       <div className="row"><button className="btn btn-primary btn-sm" onClick={async () => { await api.signOut(); nav('/') }}>Sign out</button></div>
+
+      <Modal open={del} onClose={() => !deleting && setDel(false)} title="Delete your account permanently?">
+        <form className="form" onSubmit={async (e) => {
+          e.preventDefault()
+          if (confirmText.trim().toUpperCase() !== 'DELETE') return
+          setDeleting(true)
+          try { await api.deleteAccount(user.id); nav('/', { replace: true }) } catch (er) { setError(er.message); setDeleting(false) }
+        }}>
+          <p>This deletes <b>{user.email}</b> and all of its data right away. It can’t be undone.</p>
+          <label className="field">Type DELETE to confirm<input className="input" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoFocus autoComplete="off" /></label>
+          <div className="row end">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDel(false)} disabled={deleting}>Keep my account</button>
+            <button className="btn btn-danger btn-sm" disabled={confirmText.trim().toUpperCase() !== 'DELETE' || deleting}>{deleting ? 'Deleting…' : 'Delete forever'}</button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal open={!!raw} onClose={() => setRaw(null)} title="Position your photo">
         {raw && <PhotoCropper src={raw} onCancel={() => setRaw(null)} onDone={(url) => { update((d) => { d.profile.photo = url }); setRaw(null) }} />}

@@ -47,22 +47,34 @@ export default function Vision() {
     setDrag(null)
   }
 
+  const keyMove = (e, p) => {
+    const step = e.shiftKey ? 8 : 2
+    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key]
+    if (d) {
+      e.preventDefault()
+      update((x) => { const q = x.vision.pins.find((y) => y.id === p.id); q.x = clamp(q.x + d[0], -2, 88); q.y = clamp(q.y + d[1], -2, 84) })
+    } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setEdit(p) }
+  }
+
   return (
     <div className="page">
-      <PageHead kicker={`Vision board · ${linked.length} pin${linked.length === 1 ? '' : 's'} linked to a goal`} title="The life I’m creating">
+      <PageHead kicker={`Vision board · ${linked.length} pin${linked.length === 1 ? '' : 's'} linked to a goal`} title="Where I’m heading">
         <button className="btn btn-ghost btn-sm" onClick={() => setAddingQuote(true)}>+ Quote</button>
         <button className="btn btn-lav btn-sm" onClick={() => fileRef.current.click()}>+ Pin a photo</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={addPhoto} />
       </PageHead>
       <div className="board" ref={board} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {!pins.length && <p className="board-empty hand">pin it, then plan it — add a photo or a quote</p>}
+        {!pins.length && <p className="board-empty hand">start with one picture of where you want to be</p>}
         {pins.map((p) => {
           const x = drag?.id === p.id && drag.moved ? drag.nx : p.x
           const y = drag?.id === p.id && drag.moved ? drag.ny : p.y
           return (
             <div key={p.id} className={`pin ${p.type} c-${p.color || 'paper'} ${drag?.id === p.id ? 'dragging' : ''}`}
-              style={{ left: `${x}%`, top: `${y}%`, '--r': `${p.r || 0}deg` }} onPointerDown={(e) => down(e, p)}>
-              {p.type === 'photo' ? <img src={p.src} alt={p.text || 'Vision photo'} draggable={false} /> : null}
+              style={{ left: `${x}%`, top: `${y}%`, '--r': `${p.r || 0}deg` }} onPointerDown={(e) => down(e, p)}
+              role="button" tabIndex={0}
+              aria-label={`${p.type === 'photo' ? 'Photo' : 'Quote'}: ${p.text || 'no caption'}${p.goalId && goalById[p.goalId] ? `, linked to ${goalById[p.goalId].title}` : ''}. Press Enter to edit, arrow keys to move.`}
+              onKeyDown={(e) => keyMove(e, p)}>
+              {p.type === 'photo' ? <img src={p.src} alt={p.text ? `Vision board photo: ${p.text}` : 'Vision board photo'} draggable={false} /> : null}
               {p.text && <span className="hand">{p.text}</span>}
               {p.goalId && goalById[p.goalId] && <i className="mono pin-goal">goal · {Math.round(goalProgress(goalById[p.goalId]))}%</i>}
             </div>
@@ -85,7 +97,7 @@ export default function Vision() {
           })}
         </div>
       )}
-      <p className="hand footnote">the photo you keep looking at is usually the goal you’re avoiding</p>
+      <p className="hand footnote">see it every day, and it stops feeling far away</p>
 
       <Modal open={addingQuote} onClose={() => setAddingQuote(false)} title="Add a quote or affirmation">
         <form className="form" onSubmit={(e) => { e.preventDefault(); if (!quote.text.trim()) return; update((d) => d.vision.pins.push({ id: uid(), type: 'quote', text: quote.text.trim(), color: quote.color, goalId: quote.goalId || null, x: 20 + Math.random() * 40, y: 20 + Math.random() * 40, r: Math.round(Math.random() * 6 - 3) })); setQuote({ text: '', color: 'lav', goalId: '' }); setAddingQuote(false) }}>
@@ -99,7 +111,7 @@ export default function Vision() {
       <Modal open={!!edit} onClose={() => setEdit(null)} title="Edit pin">
         {edit && (
           <form className="form" onSubmit={(e) => { e.preventDefault(); update((d) => { const p = d.vision.pins.find((x) => x.id === edit.id); Object.assign(p, { text: edit.text, color: edit.color, goalId: edit.goalId || null }) }); setEdit(null) }}>
-            {edit.type === 'photo' && <img className="edit-photo" src={edit.src} alt="" />}
+            {edit.type === 'photo' && <img className="edit-photo" src={edit.src} alt={edit.text ? `Pin photo: ${edit.text}` : 'Selected pin photo'} />}
             <label className="field">{edit.type === 'photo' ? 'Caption' : 'Words'}<input className="input" maxLength={80} value={edit.text || ''} onChange={(e) => setEdit({ ...edit, text: e.target.value })} /></label>
             {edit.type === 'quote' && <div className="row">{COLORS.map((c) => <button type="button" key={c} className={`swatch c-${c} ${edit.color === c ? 'on' : ''}`} onClick={() => setEdit({ ...edit, color: c })} aria-label={c} />)}</div>}
             <label className="field">Linked goal<select className="select" value={edit.goalId || ''} onChange={(e) => setEdit({ ...edit, goalId: e.target.value })}><option value="">No goal</option>{doc.goals.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>

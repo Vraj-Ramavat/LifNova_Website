@@ -46,5 +46,12 @@ For real accounts, sync across phones and server-enforced partner privacy:
 - Local mode: the code comes from `VITE_FOUNDER_CODES` (default `LIFNOVA-FOUNDERS`).
 - Supabase: the `founder_codes` table. Add codes privately in the SQL editor, never in the repo. Redeem it on the landing page, at sign-up, or in Settings.
 
+## Legal & compliance
+- The pages at `/legal/privacy`, `/legal/terms`, `/legal/refund`, `/legal/cookies`, `/legal/licences` and `/legal/contact` read business and grievance-officer details from `BUSINESS` in `src/lib/config.js`. **Fill those in before taking payments.**
+- Sign-up requires an 18+ and Terms/Privacy checkbox, and the consent version and time are stored. Existing users are asked once.
+- Settings → Delete my account. In Supabase mode, run `supabase/account.sql` once.
+- Fonts are self-hosted and there are no trackers, so no cookie banner is needed.
+- Set `PAYMENTS_LIVE = true` in `config.js` only once checkout works. Until then the site says it's free.
+
 ## Payments
 Prices are set in `src/lib/config.js` (₹999 early access, ₹1,499 regular). No payment gateway is connected yet. "Get access" currently opens sign-up. Connect Razorpay checkout before charging people.

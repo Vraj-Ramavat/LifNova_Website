@@ -6,6 +6,7 @@ import SignIn from './app/SignIn'
 import { useStore } from './lib/store'
 
 const AppShell = lazyWithReload(() => import('./app/AppShell'))
+const Legal = lazyWithReload(() => import('./legal/Legal'))
 
 function Protected({ children }) {
   const { user } = useStore()
@@ -19,6 +20,9 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/signin" element={<SignIn />} />
+      <Route path="/legal/:doc" element={<Suspense fallback={<div className="boot">LIFNOVA</div>}><Legal /></Suspense>} />
+      <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
+      <Route path="/terms" element={<Navigate to="/legal/terms" replace />} />
       <Route
         path="/app/*"
         element={

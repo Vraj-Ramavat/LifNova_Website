@@ -15,7 +15,7 @@ export default function Bingo() {
 
   return (
     <div className="page">
-      <PageHead kicker="2027 goal bingo" title="Twenty-five things worth doing">
+      <PageHead kicker="2027 goal bingo" title="Your 2027 bingo card">
         <div className="bingo-score"><b>{done}/25</b><span className="mono">squares</span></div>
         <div className="bingo-score"><b>{lines}</b><span className="mono">lines</span></div>
       </PageHead>
@@ -34,7 +34,7 @@ export default function Bingo() {
         </div>
         <p className="mono small muted">{done} squares, {lines} line{lines === 1 ? '' : 's'} — keep going. Link a square to a goal and finishing the goal fills it for you.</p>
       </Card>
-      <p className="hand footnote">the point isn’t the line, it’s the life that happens while you chase it</p>
+      <p className="hand footnote">every square is a story you’ll tell later</p>
       <Modal open={edit !== null} onClose={() => setEdit(null)} title="Edit square">
         <form className="form" onSubmit={(e) => { e.preventDefault(); update((d) => { d.bingo[edit].text = text.trim() || d.bingo[edit].text; d.bingo[edit].goalId = goal || null; if (!goal) d.bingo[edit].done = d.bingo[edit].done; syncBingo(d) }); setEdit(null) }}>
           <label className="field">Square<input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={40} /></label>

@@ -17,7 +17,7 @@ export default function LifeFiles() {
 
   return (
     <div className="page">
-      <PageHead kicker="The Life Files" title="Every part of your life, in a folder" />
+      <PageHead kicker="Life areas" title="Ten areas, one year" />
       <div className="folders">
         {FOLDERS.map((f) => {
           const gs = doc.goals.filter((g) => g.folder === f.id)
@@ -50,7 +50,7 @@ export default function LifeFiles() {
           </div>
         </div>
       </Card>
-      <p className="hand footnote">one folder per dream</p>
+      <p className="hand footnote">balance, not perfection in one corner</p>
       <Modal open={adding} onClose={() => setAdding(false)} title={`New goal in ${folder.name}`}>
         <GoalForm initial={{ title: '', folder: sel, target: '', current: '', unit: '', deadline: '2027-12-31' }} onCancel={() => setAdding(false)}
           onSave={(f) => { update((d) => d.goals.push(newGoal(f))); setAdding(false) }} />

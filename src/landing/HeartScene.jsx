@@ -81,6 +81,7 @@ function HeartDumbbell({ tint = '#c9bcff', glow = '#7b5cff', geo, glowTex, dark 
 }
 
 /* ------------------------------------------------------------ scroll choreography */
+const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const lerp = (a, b, t) => a + (b - a) * t
 const smooth = (t) => t * t * (3 - 2 * t)
 
@@ -125,7 +126,7 @@ function Rig({ keys, zoomRef, dark }) {
     const narrow = viewport.width / viewport.height < 0.85
     const unit = Math.min(viewport.width, viewport.height) * (narrow ? 0.2 : 0.26)
     const zoom = zoomRef.current
-    const t = state.clock.elapsedTime
+    const t = reduceMotion ? 0 : state.clock.elapsedTime // respect 'reduce motion'
     const g = group.current
     g.position.set(v.x * viewport.width * (narrow ? 0.45 : 1), (narrow ? v.y * 0.5 + 0.16 : v.y) * viewport.height + Math.sin(t * 0.9) * 0.06 * unit, 0)
     g.scale.setScalar(v.s * unit * zoom)

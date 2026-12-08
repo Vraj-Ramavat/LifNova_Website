@@ -74,7 +74,7 @@ function Frame({ photo, name, tint, hover }) {
 export default function FaceFrame3D({ photo, name, tint = '#c9bcff', size = 180 }) {
   const hover = useRef(false)
   return (
-    <div className="face3d" style={{ width: size, height: size }}
+    <div className="face3d" style={{ width: size, height: size }} role="img" aria-label={photo ? `${name || 'Profile'} photo in a 3D glass frame` : `${name || 'Profile'} initial in a 3D glass frame`}
       onPointerEnter={() => (hover.current = true)} onPointerLeave={() => (hover.current = false)}>
       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 4.4], fov: 35 }} gl={{ alpha: true, antialias: true }}>
         <ambientLight intensity={0.7} />

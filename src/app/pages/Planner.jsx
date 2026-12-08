@@ -23,7 +23,7 @@ export default function Planner() {
 
   return (
     <div className="page">
-      <PageHead kicker={`${days[0].toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} – ${days[6].toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`} title="Know exactly what to do next">
+      <PageHead kicker={`${days[0].toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} – ${days[6].toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`} title="Plan your days">
         <div className="seg" role="tablist" aria-label="Calendar view">
           <button role="tab" aria-selected={mode === 'week'} className={mode === 'week' ? 'on' : ''} onClick={() => setMode('week')}>Week</button>
           <button role="tab" aria-selected={mode === 'month'} className={mode === 'month' ? 'on' : ''} onClick={() => setMode('month')}>Month · 3D</button>
@@ -72,7 +72,7 @@ export default function Planner() {
             <input className="input mins" type="number" min="5" step="5" value={min} onChange={(e) => setMin(e.target.value)} aria-label="Minutes" />
             <button className="btn btn-lav btn-sm">Add</button>
           </form>
-          <p className="hand footnote left">three steps, not thirty</p>
+          <p className="hand footnote left">a short list you can actually finish</p>
         </Card>
         <div className="stack">
           <Card kicker="Suggested next steps" title="From your goals">

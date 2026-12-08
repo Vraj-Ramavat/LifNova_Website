@@ -23,14 +23,14 @@ export default function Habits() {
 
   return (
     <div className="page">
-      <PageHead kicker={`${doneToday} done today · week ${isoWeek(ref)}`} title="Small things, repeated">
+      <PageHead kicker={`${doneToday} done today · week ${isoWeek(ref)}`} title="Build it, day by day">
         <button className="icon-btn" onClick={() => setRef(addDays(ref, -7))} aria-label="Previous week">‹</button>
         <button className="btn btn-ghost btn-xs" onClick={() => setRef(new Date())}>This week</button>
         <button className="icon-btn" onClick={() => setRef(addDays(ref, 7))} aria-label="Next week">›</button>
       </PageHead>
       <Card>
-        <div className="habit-table" role="table">
-          <div className="ht-row head" role="row">
+        <div className="habit-table" aria-label="Habits this week">
+          <div className="ht-row head">
             <span className="mono">Habit</span>
             {days.map((d, i) => <span key={i} className={`mono ${dayKey(d) === today ? 'today' : ''}`}>{DOW[i]}<br />{d.getDate()}</span>)}
             <span className="mono">Week</span><span className="mono">Streak</span><span /><span />
@@ -38,7 +38,7 @@ export default function Habits() {
           {doc.habits.map((h) => {
             const wc = weekCount(h.log, ref)
             return (
-              <div key={h.id} className="ht-row" role="row">
+              <div key={h.id} className="ht-row">
                 <div className="ht-name"><b>{h.name}</b><small className="mono muted">{h.perWeek}× / week</small></div>
                 {days.map((d) => {
                   const k = dayKey(d)
@@ -58,9 +58,9 @@ export default function Habits() {
           <select className="select" value={per} onChange={(e) => setPer(e.target.value)} aria-label="Times per week">{[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n}× / week</option>)}</select>
           <button className="btn btn-lav btn-sm">Add habit</button>
         </form>
-        <p className="mono small muted">{checkins} check-ins this week · pick one habit you can repeat on a bad day — that’s the whole trick</p>
+        <p className="mono small muted">{checkins} check-ins this week · start with habits small enough to do even when you’re tired</p>
       </Card>
-      <p className="hand footnote">streaks, not perfection</p>
+      <p className="hand footnote">missed a day? just start again tomorrow</p>
     </div>
   )
 }

@@ -28,7 +28,7 @@ section { position: relative; padding: clamp(80px, 12vh, 140px) 0; }
 .loader-cap { font-size: .65rem; color: #8b86a8; }
 
 /* nav ------------------------------------------------------------------- */
-.announce { position: relative; z-index: 50; text-align: center; font-size: .68rem; padding: .7em 1em; background: var(--lav); color: #fff; }
+.announce { position: relative; z-index: 50; text-align: center; font-size: .68rem; padding: .7em 1em; background: var(--fill-lav); color: #fff; }
 .nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem clamp(1rem, 3vw, 2rem); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .brand { font-weight: 900; letter-spacing: -.03em; font-size: 1.25rem; text-decoration: none; }
 .brand sup { font-size: .5em; color: var(--lav); }
@@ -126,7 +126,7 @@ section { position: relative; padding: clamp(80px, 12vh, 140px) 0; }
 .fit-card small { color: var(--ink-2); font-size: .8rem; line-height: 1.4; }
 .week-dots { display: flex; gap: 4px; }
 .week-dots i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .6rem; font-style: normal; font-weight: 700; background: var(--line); }
-.week-dots i.on { background: var(--mint); color: #fff; }
+.week-dots i.on { background: var(--mint); color: #053c37; }
 .spark { width: 100%; height: 34px; }
 .spark polyline { fill: none; stroke: var(--lav); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .bars { display: flex; gap: 4px; align-items: end; height: 44px; }
@@ -155,7 +155,7 @@ section { position: relative; padding: clamp(80px, 12vh, 140px) 0; }
 .t-card b { font-size: 1.05rem; }
 .t-card p { color: var(--ink-2); font-size: .9rem; line-height: 1.5; margin: .4rem 0 .6rem; }
 .pill { font-size: .72rem; font-weight: 700; padding: .35em .8em; border-radius: 99px; border: 1px solid var(--line); }
-.pill.ok { background: var(--ok); color: #fff; border-color: transparent; }
+.pill.ok { background: #15784a; color: #fff; border-color: transparent; }
 
 /* spectrum -------------------------------------------------------------- */
 .spectrum { background: linear-gradient(90deg, transparent 0 40%, transparent), radial-gradient(ellipse at 22% 50%, color-mix(in srgb, var(--lav) 30%, transparent), transparent 55%); }
@@ -181,7 +181,7 @@ section { position: relative; padding: clamp(80px, 12vh, 140px) 0; }
 @media (max-width: 680px) { .price-grid { grid-template-columns: 1fr; } }
 .price-card { background: var(--card); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 22px; padding: 1.6rem; display: grid; gap: .6rem; justify-items: start; }
 .price-card.hot { background: linear-gradient(160deg, color-mix(in srgb, var(--lav) 16%, var(--card-solid)), var(--card-solid)); border-color: var(--lav); box-shadow: 0 30px 60px -30px var(--lav); }
-.badge { font-size: .62rem; padding: .4em .8em; border-radius: 99px; background: var(--lav); color: #fff; }
+.badge { font-size: .62rem; padding: .4em .8em; border-radius: 99px; background: var(--fill-lav); color: #fff; }
 .badge.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink-2); }
 .price { display: flex; align-items: baseline; gap: .4rem; }
 .price b { font-size: 3.4rem; letter-spacing: -.05em; }
@@ -219,3 +219,6 @@ section { position: relative; padding: clamp(80px, 12vh, 140px) 0; }
 .foot p { margin: 0; color: var(--ink-2); }
 .foot nav { display: flex; gap: 1.4rem; font-size: .7rem; flex-wrap: wrap; }
 .foot nav a { text-decoration: none; }
+.example-note { text-align: center; margin: 1rem 0 2rem; font-size: .62rem; }
+.foot-biz { max-width: 70ch; line-height: 1.6; }
+.foot nav a:focus-visible { outline: 2px solid var(--lav); outline-offset: 3px; }
